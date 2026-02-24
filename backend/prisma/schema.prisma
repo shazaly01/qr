@@ -1,0 +1,112 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   @default("viewer") // "admin", "data_entry", "viewer"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  profile   Profile?
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName String?
+  createdAt   DateTime @default(now())
+}
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model JobTitle {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model Nationality {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model CardType {
+  id           String         @id @default(uuid())
+  name         String
+  createdAt    DateTime       @default(now())
+  employeeCards EmployeeCard[]
+}
+
+model DestructionReason {
+  id           String         @id @default(uuid())
+  name         String
+  createdAt    DateTime       @default(now())
+  employeeCards EmployeeCard[]
+}
+
+model Employee {
+  id             String            @id @default(uuid())
+  name           String
+  employeeNumber String?
+  cardNumber     String?
+  passportNumber String?
+  jobTitle       String?
+  department     String?
+  nationality    String?
+  photoUrl       String?
+  expiryDate     DateTime?
+  status         String            @default("active") // "active", "suspended"
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  cards          EmployeeCard[]
+  archives       EmployeeArchive[]
+}
+
+model EmployeeCard {
+  id                  String             @id @default(uuid())
+  employeeId          String
+  employee            Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  cardTypeId          String
+  cardType            CardType           @relation(fields: [cardTypeId], references: [id])
+  issueType           String             // "new", "renewal", "replacement"
+  issueDate           DateTime
+  expiryDate          DateTime?
+  reason              String?
+  notes               String?
+  oldCardReturned     Boolean?           @default(false)
+  nonReturnReason     String?
+  isDestroyed         Boolean?           @default(false)
+  destructionDate     DateTime?
+  destructionReasonId String?
+  destructionReason   DestructionReason? @relation(fields: [destructionReasonId], references: [id])
+  createdAt           DateTime           @default(now())
+}
+
+model EmployeeArchive {
+  id          String   @id @default(uuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  fileName    String
+  fileUrl     String
+  fileType    String?
+  uploadedBy  String?
+  createdAt   DateTime @default(now())
+}

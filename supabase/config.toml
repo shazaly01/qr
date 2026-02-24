@@ -1,0 +1,4 @@
+project_id = "vnnhgbeezmjdaygtukqh"
+
+[functions.manage-roles]
+verify_jwt = false
